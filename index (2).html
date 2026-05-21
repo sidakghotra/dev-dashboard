@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevSpace Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #7c5cfc;
+      --accent-red: #fc5c7d;
+      --accent-green: #5cfcb4;
+      --text: #e8e8f0;
+      --muted: #6b6b88;
+      --font-mono: 'Space Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse at 10% 20%, rgba(124,92,252,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(252,92,125,0.06) 0%, transparent 50%);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(124,92,252,0.4), transparent);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.10s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.20s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* clock */
+    .clock-card {
+      grid-column: 1 / 3;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .clock-left { flex: 1; }
+
+    #timeDisplay {
+      font-family: var(--font-mono);
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #dateDisplay {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .vertical-divider {
+      width: 1px;
+      height: 60px;
+      background: var(--border);
+    }
+
+    .clock-right { text-align: right; }
+
+    #greetingText {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    #dayTypeNote {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* weather */
+    .weather-card { grid-column: 3 / 4; }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .weather-icon { font-size: 38px; }
+
+    .weather-temp {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .weather-description {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .weather-details {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .weather-setup { display: flex; flex-direction: column; gap: 8px; }
+
+    .setup-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .text-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus { border-color: var(--accent); }
+
+    .primary-button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .primary-button:hover { opacity: 0.8; }
+
+    .ghost-button {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .ghost-button:hover { color: var(--text); border-color: var(--muted); }
+
+    /* pomodoro */
+    .pomodoro-card { grid-column: 1 / 2; }
+
+    .ring-wrapper {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin: 12px auto;
+    }
+
+    .ring-wrapper svg { transform: rotate(-90deg); }
+
+    .ring-background { fill: none; stroke: var(--surface2); stroke-width: 6; }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 339.3;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.4s;
+    }
+
+    .timer-label {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .phase-label {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+
+    .timer-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .timer-button {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .timer-button:hover { border-color: var(--accent); color: var(--accent); }
+    .timer-button.highlighted { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .timer-button.highlighted:hover { opacity: 0.85; }
+
+    .pomodoro-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-block { text-align: center; }
+
+    .stat-number {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-name {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    /* tasks */
+    .tasks-card { grid-column: 2 / 4; }
+
+    .task-input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .task-text-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .task-text-input:focus { border-color: var(--accent); }
+
+    .task-add-button {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 20px;
+      width: 42px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .task-add-button:hover { opacity: 0.8; }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .task-list::-webkit-scrollbar { width: 4px; }
+    .task-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      animation: fadeUp 0.2s ease both;
+    }
+
+    .task-item.completed .task-item-label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .task-item.completed .task-checkbox {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #000;
+    }
+
+    .task-item-label { flex: 1; font-size: 14px; }
+
+    .task-delete-button {
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      background: none;
+      border: none;
+      transition: color 0.2s;
+      padding: 2px 4px;
+    }
+
+    .task-delete-button:hover { color: var(--accent-red); }
+
+    .task-list-empty {
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 24px;
+    }
+
+    /* quote */
+    .quote-card {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 28px;
+    }
+
+    .quote-mark {
+      font-size: 60px;
+      line-height: 1;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      flex-shrink: 0;
+      opacity: 0.35;
+    }
+
+    .quote-content { flex: 1; }
+
+    #quoteText {
+      font-size: 15px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    #quoteAuthor {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+
+    .quote-refresh-button {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .quote-refresh-button:hover { border-color: var(--accent); color: var(--accent); transform: rotate(30deg); }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="card clock-card">
+    <div class="clock-left">
+      <div class="section-label">system time</div>
+      <div id="timeDisplay">00:00:00</div>
+      <div id="dateDisplay"></div>
+    </div>
+    <div class="vertical-divider"></div>
+    <div class="clock-right">
+      <div id="greetingText">Hey</div>
+      <div id="dayTypeNote"></div>
+    </div>
+  </div>
+
+  <div class="card weather-card">
+    <div class="section-label">weather</div>
+    <div id="weatherContainer">
+      <div class="weather-setup">
+        <p class="setup-note">Enter your city and a free API key from openweathermap.org to get live weather.</p>
+        <input class="text-input" id="cityNameInput" placeholder="City name" />
+        <input class="text-input" id="apiKeyInput" placeholder="API key" style="margin-top:4px"/>
+        <button class="primary-button" onclick="saveWeatherSettings()" style="margin-top:4px">Load weather</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pomodoro-card">
+    <div class="section-label">focus timer</div>
+    <div class="ring-wrapper">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle class="ring-background" cx="65" cy="65" r="54"/>
+        <circle class="ring-progress" id="timerRing" cx="65" cy="65" r="54"/>
+      </svg>
+      <div class="timer-label" id="timerDisplay">25:00</div>
+    </div>
+    <div class="phase-label" id="phaseLabel">Focus</div>
+    <div class="timer-buttons">
+      <button class="timer-button highlighted" id="startPauseButton" onclick="toggleTimer()">Start</button>
+      <button class="timer-button" onclick="resetTimer()">Reset</button>
+      <button class="timer-button" onclick="skipCurrentPhase()">Skip</button>
+    </div>
+    <div class="pomodoro-stats">
+      <div class="stat-block">
+        <div class="stat-number" id="completedSessions">0</div>
+        <div class="stat-name">sessions</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-number" id="totalFocusTime">0m</div>
+        <div class="stat-name">focused</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tasks-card">
+    <div class="section-label">tasks</div>
+    <div class="task-input-row">
+      <input class="task-text-input" id="newTaskInput" placeholder="Add a task..." onkeydown="if(event.key==='Enter') addNewTask()"/>
+      <button class="task-add-button" onclick="addNewTask()">+</button>
+    </div>
+    <div class="task-list" id="taskListContainer"></div>
+  </div>
+
+  <div class="card quote-card">
+    <div class="quote-mark">"</div>
+    <div class="quote-content">
+      <div id="quoteText">Loading...</div>
+      <div id="quoteAuthor"></div>
+    </div>
+    <button class="quote-refresh-button" onclick="showNextQuote()">&#8635;</button>
+  </div>
+
+</div>
+
+<script>
+  // ---- clock ----
+
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function updateClock() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+
+    document.getElementById('timeDisplay').textContent = `${hours}:${minutes}:${seconds}`;
+    document.getElementById('dateDisplay').textContent = `${dayNames[now.getDay()]}, ${monthNames[now.getMonth()]} ${now.getDate()} ${now.getFullYear()}`;
+
+    const currentHour = now.getHours();
+    let greeting = 'Good evening';
+    if (currentHour < 12) greeting = 'Good morning';
+    else if (currentHour < 17) greeting = 'Good afternoon';
+
+    document.getElementById('greetingText').textContent = greeting;
+
+    const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+    document.getElementById('dayTypeNote').textContent = isWeekend ? 'Weekend' : 'Weekday';
+  }
+
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ---- weather ----
+
+  const weatherIconMap = {
+    Clear: '&#9728;',
+    Clouds: '&#9729;',
+    Rain: '&#127783;',
+    Drizzle: '&#127782;',
+    Thunderstorm: '&#9928;',
+    Snow: '&#10052;',
+    Mist: '&#127787;',
+    Fog: '&#127787;'
+  };
+
+  function saveWeatherSettings() {
+    const cityName = document.getElementById('cityNameInput').value.trim();
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    if (!cityName || !apiKey) {
+      alert('Please fill in both fields.');
+      return;
+    }
+    localStorage.setItem('weather_city', cityName);
+    localStorage.setItem('weather_key', apiKey);
+    fetchWeatherData(cityName, apiKey);
+  }
+
+  function fetchWeatherData(cityName, apiKey) {
+    const container = document.getElementById('weatherContainer');
+    container.innerHTML = '<p class="setup-note">Loading...</p>';
+
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${apiKey}&units=metric`)
+      .then(response => response.json())
+      .then(weatherData => {
+        const iconHtml = weatherIconMap[weatherData.weather[0].main] || '&#127777;';
+        const tempRounded = Math.round(weatherData.main.temp);
+        const feelsLike = Math.round(weatherData.main.feels_like);
+        const windSpeed = Math.round(weatherData.wind.speed);
+
+        container.innerHTML = `
+          <div class="weather-top">
+            <div class="weather-icon">${iconHtml}</div>
+            <div>
+              <div class="weather-temp">${tempRounded}C</div>
+              <div class="weather-description">${weatherData.weather[0].description} - ${cityName}</div>
+            </div>
+          </div>
+          <div class="weather-details">
+            <span>Humidity: ${weatherData.main.humidity}%</span>
+            <span>Wind: ${windSpeed} m/s</span>
+            <span>Feels like: ${feelsLike}C</span>
+          </div>
+          <button class="ghost-button" onclick="clearWeatherSettings()">Change city</button>
+        `;
+      })
+      .catch(() => {
+        container.innerHTML = `
+          <p class="setup-note" style="color:var(--accent-red)">Could not load weather. Check your city name and API key.</p>
+          <button class="ghost-button" onclick="clearWeatherSettings()">Try again</button>
+        `;
+      });
+  }
+
+  function clearWeatherSettings() {
+    localStorage.removeItem('weather_city');
+    localStorage.removeItem('weather_key');
+    document.getElementById('weatherContainer').innerHTML = `
+      <div class="weather-setup">
+        <p class="setup-note">Enter your city and a free API key from openweathermap.org to get live weather.</p>
+        <input class="text-input" id="cityNameInput" placeholder="City name" />
+        <input class="text-input" id="apiKeyInput" placeholder="API key" style="margin-top:4px"/>
+        <button class="primary-button" onclick="saveWeatherSettings()" style="margin-top:4px">Load weather</button>
+      </div>
+    `;
+  }
+
+  (function loadSavedWeather() {
+    const savedCity = localStorage.getItem('weather_city');
+    const savedKey = localStorage.getItem('weather_key');
+    if (savedCity && savedKey) fetchWeatherData(savedCity, savedKey);
+  })();
+
+  // ---- pomodoro ----
+
+  const timerPhases = [
+    { name: 'Focus', duration: 25 * 60, color: '#7c5cfc' },
+    { name: 'Short break', duration: 5 * 60, color: '#5cfcb4' },
+    { name: 'Long break', duration: 15 * 60, color: '#fc5c7d' }
+  ];
+
+  let currentPhaseIndex = 0;
+  let secondsRemaining = timerPhases[0].duration;
+  let totalSecondsInPhase = timerPhases[0].duration;
+  let timerIsRunning = false;
+  let timerInterval = null;
+  let completedSessionCount = 0;
+  let totalFocusSeconds = 0;
+  let completedCycles = 0;
+  const ringCircumference = 2 * Math.PI * 54;
+
+  function renderTimer() {
+    const minutesPart = String(Math.floor(secondsRemaining / 60)).padStart(2, '0');
+    const secondsPart = String(secondsRemaining % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${minutesPart}:${secondsPart}`;
+
+    const currentPhase = timerPhases[currentPhaseIndex];
+    document.getElementById('phaseLabel').textContent = currentPhase.name;
+    document.getElementById('phaseLabel').style.color = currentPhase.color;
+
+    const timerRing = document.getElementById('timerRing');
+    timerRing.style.stroke = currentPhase.color;
+    timerRing.style.strokeDashoffset = ringCircumference * (1 - secondsRemaining / totalSecondsInPhase);
+
+    document.getElementById('completedSessions').textContent = completedSessionCount;
+    document.getElementById('totalFocusTime').textContent = Math.floor(totalFocusSeconds / 60) + 'm';
+    document.getElementById('startPauseButton').textContent = timerIsRunning ? 'Pause' : 'Start';
+  }
+
+  function toggleTimer() {
+    if (timerIsRunning) {
+      clearInterval(timerInterval);
+      timerIsRunning = false;
+    } else {
+      timerIsRunning = true;
+      timerInterval = setInterval(function() {
+        if (currentPhaseIndex === 0) totalFocusSeconds++;
+        secondsRemaining--;
+        if (secondsRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerIsRunning = false;
+          if (currentPhaseIndex === 0) {
+            completedSessionCount++;
+            completedCycles++;
+          }
+          const nextIsLongBreak = currentPhaseIndex === 0 && completedCycles % 4 === 0;
+          currentPhaseIndex = currentPhaseIndex === 0 ? (nextIsLongBreak ? 2 : 1) : 0;
+          totalSecondsInPhase = secondsRemaining = timerPhases[currentPhaseIndex].duration;
+        }
+        renderTimer();
+      }, 1000);
+    }
+    renderTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerIsRunning = false;
+    secondsRemaining = totalSecondsInPhase = timerPhases[currentPhaseIndex].duration;
+    renderTimer();
+  }
+
+  function skipCurrentPhase() {
+    clearInterval(timerInterval);
+    timerIsRunning = false;
+    if (currentPhaseIndex === 0) { completedSessionCount++; completedCycles++; }
+    const nextIsLongBreak = currentPhaseIndex === 0 && completedCycles % 4 === 0;
+    currentPhaseIndex = currentPhaseIndex === 0 ? (nextIsLongBreak ? 2 : 1) : 0;
+    totalSecondsInPhase = secondsRemaining = timerPhases[currentPhaseIndex].duration;
+    renderTimer();
+  }
+
+  renderTimer();
+
+  // ---- tasks ----
+
+  let taskList = JSON.parse(localStorage.getItem('dashboard_tasks') || '[]');
+
+  function saveTasksToStorage() {
+    localStorage.setItem('dashboard_tasks', JSON.stringify(taskList));
+  }
+
+  function sanitizeText(rawText) {
+    return rawText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderTaskList() {
+    const container = document.getElementById('taskListContainer');
+    if (taskList.length === 0) {
+      container.innerHTML = '<div class="task-list-empty">Nothing here yet.</div>';
+      return;
+    }
+    container.innerHTML = taskList.map(function(task, index) {
+      return `
+        <div class="task-item ${task.done ? 'completed' : ''}">
+          <div class="task-checkbox" onclick="toggleTaskDone(${index})">${task.done ? '&#10003;' : ''}</div>
+          <span class="task-item-label">${sanitizeText(task.text)}</span>
+          <button class="task-delete-button" onclick="deleteTask(${index})">&#x2715;</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addNewTask() {
+    const input = document.getElementById('newTaskInput');
+    const taskText = input.value.trim();
+    if (!taskText) return;
+    taskList.unshift({ text: taskText, done: false });
+    saveTasksToStorage();
+    renderTaskList();
+    input.value = '';
+  }
+
+  function toggleTaskDone(index) {
+    taskList[index].done = !taskList[index].done;
+    saveTasksToStorage();
+    renderTaskList();
+  }
+
+  function deleteTask(index) {
+    taskList.splice(index, 1);
+    saveTasksToStorage();
+    renderTaskList();
+  }
+
+  renderTaskList();
+
+  // ---- quotes ----
+
+  const devQuotes = [
+    { text: 'The best way to get a project done faster is to start sooner.', author: 'Jim Highsmith' },
+    { text: 'First, solve the problem. Then, write the code.', author: 'John Johnson' },
+    { text: 'Programs must be written for people to read, and only incidentally for machines to execute.', author: 'Harold Abelson' },
+    { text: 'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.', author: 'Martin Fowler' },
+    { text: 'Code is like humor. When you have to explain it, it is bad.', author: 'Cory House' },
+    { text: 'Make it work, make it right, make it fast.', author: 'Kent Beck' },
+    { text: 'Simplicity is the soul of efficiency.', author: 'Austin Freeman' },
+    { text: 'Experience is the name everyone gives to their mistakes.', author: 'Oscar Wilde' },
+    { text: 'The only way to do great work is to love what you do.', author: 'Steve Jobs' },
+    { text: 'In order to be irreplaceable, one must always be different.', author: 'Coco Chanel' }
+  ];
+
+  let lastShownQuoteIndex = -1;
+
+  function showNextQuote() {
+    let randomIndex;
+    do { randomIndex = Math.floor(Math.random() * devQuotes.length); } while (randomIndex === lastShownQuoteIndex);
+    lastShownQuoteIndex = randomIndex;
+    document.getElementById('quoteText').textContent = devQuotes[randomIndex].text;
+    document.getElementById('quoteAuthor').textContent = '— ' + devQuotes[randomIndex].author;
+  }
+
+  showNextQuote();
+</script>
+</body>
+</html>
